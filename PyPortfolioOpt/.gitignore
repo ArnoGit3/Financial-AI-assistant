@@ -1,0 +1,75 @@
+.git
+*.pyc
+.idea
+build
+sandbox
+.DS_Store
+
+tests/dockerfiles/
+.tox/
+docs/_build/
+media/logo_design/
+DEV/
+.pytest_cache/
+.vscode/
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+pip-selfcheck.json
+
+.coverage
+.coverage*
+
+html-coverage
+html-report
+
+.~lock.*
+*.dot
+*.svg
+
+
+dist
+*egg-info
+
+*/.ipynb_checkpoints
+
+*/__pycache__
+*/*.pyc
+.ipynb_checkpoints
+
+.eggs
+
+artifacts
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/webapp/media/
+/webapp/static/
+
+# IDE and Editor
+*.swp
+*.swo
+*~
+
+# Virtual environments - do not commit
+fina/
+python/
+
+# Temporary files
+copy_images.py
+.env.local
+
+bin
+
+# uv
+uv.lock

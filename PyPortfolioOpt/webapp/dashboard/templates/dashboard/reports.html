@@ -1,0 +1,34 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+        <div class="row g-4">
+          <div class="col-lg-12">
+            <div class="card finance-box p-4">
+              <h5>Financial Reports</h5>
+              <p class="small-note">Download and view your investment reports. Each one is generated in your selected currency and risk settings.</p>
+              <ul class="list-group">
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  Portfolio Performance Report
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'download_portfolio_report' %}">Download PDF</a>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  Monthly Performance Report
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'download_performance_report' %}">Download PDF</a>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  Annual Tax Report
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'download_tax_report' %}">Download PDF</a>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  Risk Assessment Report
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'download_risk_report' %}">Download PDF</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+{% endblock %}

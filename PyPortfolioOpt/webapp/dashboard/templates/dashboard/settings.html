@@ -1,0 +1,98 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Settings{% endblock %}
+
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card finance-box p-4">
+              <h5>Account Settings</h5>
+              <p class="small-note">Manage your account preferences and security.</p>
+              <form method="POST" action="">
+                {% csrf_token %}
+                {% if message %}
+                <div class="alert alert-success" role="alert">{{ message }}</div>
+                {% endif %}
+                <div class="mb-3">
+                  <label for="email" class="form-label">Email Address</label>
+                  <input type="email" name="email" class="form-control" id="email" value="{{ email|default:'user@example.com' }}">
+                </div>
+                <div class="mb-3">
+                  <label for="currency" class="form-label">Preferred Currency</label>
+                  <select name="currency" class="form-control" id="currency" onchange="updateDisplay()">
+                    <option value="Ksh" {% if currency == 'Ksh' %}selected{% endif %}>Ksh (Kenyan Shilling)</option>
+                    <option value="USD" {% if currency == 'USD' %}selected{% endif %}>USD (US Dollar)</option>
+                    <option value="EUR" {% if currency == 'EUR' %}selected{% endif %}>EUR (Euro)</option>
+                  </select>
+                  <small class="form-text text-muted">All monetary values will be converted to this currency</small>
+                </div>
+                <div class="mb-3">
+                  <label for="risk" class="form-label">Risk Tolerance</label>
+                  <select name="risk_tolerance" class="form-control" id="risk" onchange="updateTolerance()">
+                    <option value="Low" {% if risk_tolerance == 'Low' %}selected{% endif %}>Low</option>
+                    <option value="Medium" {% if risk_tolerance == 'Medium' %}selected{% endif %}>Medium</option>
+                    <option value="High" {% if risk_tolerance == 'High' %}selected{% endif %}>High</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label for="tolerance_threshold" class="form-label">Volatility Tolerance Threshold</label>
+                  <div class="input-group">
+                    <input type="number" step="0.01" min="0.05" max="0.50" name="tolerance_threshold" class="form-control" 
+                           id="tolerance_threshold" value="{{ tolerance_threshold|floatformat:4 }}" placeholder="0.15">
+                    <span class="input-group-text">%</span>
+                  </div>
+                  <small class="form-text text-muted">
+                    Acceptable portfolio volatility range. Current: <span id="current_tolerance">{{ tolerance_threshold|floatformat:2 }}%</span>
+                  </small>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card finance-box p-4">
+              <h5>Settings Summary</h5>
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between">
+                  <span>Currency:</span>
+                  <strong><span id="display-currency">{{ currency }}</span></strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                  <span>Risk Tolerance:</span>
+                  <strong><span id="display-risk">{{ risk_tolerance }}</span></strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                  <span>Volatility Tolerance:</span>
+                  <strong><span id="display-tolerance">{{ tolerance_threshold|floatformat:2 }}%</span></strong>
+                </li>
+                <li class="list-group-item">
+                  <small class="text-muted">Settings are applied immediately to all cards and reports.</small>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <script>
+          function updateDisplay() {
+            const currency = document.getElementById('currency').value;
+            document.getElementById('display-currency').textContent = currency;
+          }
+          
+          function updateTolerance() {
+            const risk = document.getElementById('risk').value;
+            const toleranceMap = {
+              'Low': 0.12,
+              'Medium': 0.15,
+              'High': 0.20
+            };
+            const threshold = toleranceMap[risk] || 0.15;
+            document.getElementById('tolerance_threshold').value = threshold.toFixed(4);
+            document.getElementById('current_tolerance').textContent = (threshold * 100).toFixed(2) + '%';
+            document.getElementById('display-tolerance').textContent = (threshold * 100).toFixed(2) + '%';
+            document.getElementById('display-risk').textContent = risk;
+          }
+        </script>
+{% endblock %}

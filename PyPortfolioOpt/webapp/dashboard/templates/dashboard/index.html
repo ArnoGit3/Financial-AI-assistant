@@ -1,0 +1,174 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}AI Portfolio Dashboard{% endblock %}
+
+{% block page_title %}Finance Dashboard{% endblock %}
+
+{% block content %}
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="card finance-box p-4">
+              <h5>Build a Simple Portfolio in {{ currency }}</h5>
+            <p class="small-note">Fill tickers separated by commas (e.g., GOOG, AAPL, FB) and your amount in {{ currency }}.</p>
+            <form method="post" novalidate>
+              {% csrf_token %}
+              <div class="mb-3">
+                <label for="tickers" class="form-label">Tickers </label>
+                <input
+                  type="text"
+                  class="form-control" name="tickers" id="tickers"
+                  value="{{ request.POST.tickers|default:'GOOG,AAPL,FB,BABA,AMZN' }}"
+                />
+              </div>
+              <div class="mb-3">
+                <label for="capital" class="form-label">Total cash to invest ({{ currency }})</label>
+                <input type="number" class="form-control" name="capital" id="capital" value="{{ request.POST.capital|default:'100000' }}" />
+              </div>
+              <button type="submit" class="btn btn-primary">Generate </button>
+            </form>
+
+            {% if error %}
+            <div class="alert alert-danger mt-3" role="alert">Error: {{ error }}</div>
+            {% endif %}
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card finance-box p-4">
+              <h5>How To Use Fundfolio</h5>
+              <ul>
+                <li>Enter the stock tickers you want ,separating them by a comma(e.g AAPL,GOOG,MSFT,AMZN)</li>
+                <li>Enter the total amount you want to invest in Ksh.</li>
+                <li>Click "Generate" to generate your personalized portfolio.</li>
+                <li>You will see optional allocation suggestions,expected income ,annual volatility and sharp ratio</li>
+              </ul>
+              <div class="alert alert-info mt-3">Tip: Use this as a guide only. Check before making real trades.</div>
+            </div>
+          </div>
+        </div>
+
+        {% if result %}
+        <div class="row g-4 mt-4">
+          <div class="col-12">
+            <div class="card finance-box p-4">
+              <h6>Suggested Portfolio (Kenyan Shilling)</h6>
+              <ul class="list-group mb-2">
+                {% for item in result.allocation %}
+                <li class="list-group-item">{{ item }}</li>
+                {% empty %}
+                <li class="list-group-item">No allocation available</li>
+                {% endfor %}
+              </ul>
+              <p><strong>Projected return:</strong> {{ result.expected_return }}</p>
+              <p><strong>Expected range (volatility):</strong> {{ result.annual_volatility }}</p>
+              <p><strong>Validation score (Sharpe):</strong> {{ result.sharpe_ratio }}</p>
+              <p class="small-note">{{ result.notes }}</p>
+              <p><small class="text-muted">Displayed in {{ currency }}; based on risk tolerance {{ risk_tolerance }}.</small></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4 mt-4">
+          <div class="col-md-6">
+            <div class="card finance-box p-4">
+              <h6>Allocation breakdown</h6>
+              <canvas id="allocationChart"></canvas>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card finance-box p-4">
+              <h6>Model portfolio value over time</h6>
+              <canvas id="performanceChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        {% if classification %}
+        <div class="row g-4 mt-4">
+          <div class="col-12">
+            <div class="card finance-box p-4">
+              <h6>Next-Day Market Direction Model Metrics</h6>
+              <p><strong>Accuracy:</strong> {{ classification.accuracy|floatformat:3 }}</p>
+              <p><strong>F1 score:</strong> {{ classification.f1|floatformat:3 }}</p>
+              <p><strong>Precision:</strong> {{ classification.precision|floatformat:3 }}</p>
+              <p><strong>Recall:</strong> {{ classification.recall|floatformat:3 }}</p>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% endif %}
+
+        <div class="row g-4 mt-4">
+          <div class="col-12">
+            <div class="card finance-box p-4">
+              <h6>Gallery</h6>
+              <p class="small-note">View ticker graphs.</p>
+              {% if media_images %}
+              <div class="row">
+                {% for image in media_images %}
+                <div class="col-sm-6 col-md-4 col-lg-3 mb-3">
+                  <img src="{{ image }}" class="img-fluid rounded" alt="Media Image" />
+                </div>
+                {% endfor %}
+              </div>
+              {% else %}
+              <p class="text-muted">No images available. Add images to the media folder.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      {% if result %}
+      const allocationLabels = {{ result.chart_allocation_labels|safe }};
+      const allocationValues = {{ result.chart_allocation_values|safe }};
+
+      const performanceLabels = {{ result.chart_dates|safe }};
+      const performanceValues = {{ result.chart_portfolio_values|safe }};
+
+      const ctxa = document.getElementById('allocationChart').getContext('2d');
+      new Chart(ctxa, {
+        type: 'bar',
+        data: {
+          labels: allocationLabels,
+          datasets: [{
+            label: 'Weight %',
+            data: allocationValues,
+            backgroundColor: 'rgba(13, 110, 253, 0.7)',
+            borderColor: 'rgba(13, 110, 253, 1)',
+            borderWidth: 1,
+          }]
+        },
+        options: {
+          scales: {
+            y: { beginAtZero: true, max: 100 }
+          }
+        }
+      });
+
+      const ctxp = document.getElementById('performanceChart').getContext('2d');
+      new Chart(ctxp, {
+        type: 'line',
+        data: {
+          labels: performanceLabels,
+          datasets: [{
+            label: 'Portfolio Value ({{ currency }})',
+            data: performanceValues,
+            fill: true,
+            backgroundColor: 'rgba(25, 135, 84, 0.2)',
+            borderColor: 'rgba(25, 135, 84, 1)',
+            tension: 0.2
+          }]
+        },
+        options: {
+          scales: {
+            y: { beginAtZero: false }
+          }
+        }
+      });
+      {% endif %}
+    </script>
+{% endblock %}

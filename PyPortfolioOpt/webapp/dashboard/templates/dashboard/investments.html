@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Investments{% endblock %}
+
+{% block page_title %}Investments{% endblock %}
+
+{% block content %}
+        <div class="row g-4">
+          <div class="col-lg-12">
+            <div class="card finance-box p-4">
+              <h5>Available Investment Options</h5>
+              <p class="small-note">Explore different investment opportunities.</p>
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="card mb-3">
+                    <div class="card-body">
+                      <h6 class="card-title">Stocks</h6>
+                      <p class="card-text">Invest in company shares for long-term growth.</p>
+                      <a class="btn btn-primary" href="{% url 'portfolio' %}?asset=stocks">Explore Stocks</a>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="card mb-3">
+                    <div class="card-body">
+                      <h6 class="card-title">Bonds</h6>
+                      <p class="card-text">Stable income with lower risk.</p>
+                      <a class="btn btn-primary" href="{% url 'portfolio' %}?asset=bonds">Explore Bonds</a>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="card mb-3">
+                    <div class="card-body">
+                      <h6 class="card-title">ETFs</h6>
+                      <p class="card-text">Diversified funds tracking market indices.</p>
+                      <a class="btn btn-primary" href="{% url 'portfolio' %}?asset=etfs">Explore ETFs</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+{% endblock %}
